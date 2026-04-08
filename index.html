@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.A.D. - Base de Datos Luján Primera </title>
+    <!-- Favicon institucional (Escudo Policía) -->
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <!-- Meta Tags para SEO y Red Local -->
+    <meta name="description" content="Sistema Alfanumérico de Detenidos - Comisaría Luján Primera. Ministerio de Seguridad de la Provincia de Buenos Aires.">
+    <meta name="author" content="Comisaría Luján Primera">
+    
+    <!-- Fuente oficial y limpia -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    
+    <!-- ENCABEZADO OFICIAL PBA -->
+    <header class="header-pba no-print">
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo Policía PBA" class="logo-pba">
+        </div>
+        <div class="header-titles">
+            <h2>MINISTERIO DE SEGURIDAD</h2>
+            <h1>PROVINCIA DE BUENOS AIRES</h1>
+            <h3>COMISARÍA LUJÁN PRIMERA</h3>
+        </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="nav-bar no-print">
+        <button class="nav-btn" onclick="goHome()"><i class="fa-solid fa-home"></i> INICIO</button>
+        <button class="nav-btn" onclick="switchView('view-nuevo')"><i class="fa-solid fa-user-plus"></i> AGREGAR DETENIDO</button>
+        <button class="nav-btn" onclick="focusSearch()"><i class="fa-solid fa-magnifying-glass"></i> BUSCAR DETENIDO</button>
+        <button class="nav-btn" onclick="switchView('view-listado')"><i class="fa-solid fa-table-list"></i> VER PLANILLA DE DETENIDOS</button>
+        <button class="nav-btn action-right" onclick="switchView('view-backups')"><i class="fa-solid fa-cloud-arrow-down"></i> RESPALDOS</button>
+    </nav>
+
+    <!-- CONTENIDO GENERAL -->
+    <main class="content-wrapper">
+
+        <!-- DASHBOARD INICIO -->
+        <section id="view-home" class="view-section active no-print">
+            <div class="dashboard-banner">
+                <h2>SISTEMA ALFANUMÉRICO DE DETENIDOS (S.A.D.)</h2>
+                <p>Módulo de registro, búsqueda y legajos de la Comisaría Luján Primera</p>
+            </div>
+            
+            <div class="home-buttons-grid">
+                <div class="big-btn" onclick="switchView('view-nuevo')">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>AGREGAR DETENIDO</span>
+                    <small>Crear un nuevo ingreso o legajo dactiloscópico</small>
+                </div>
+                <div class="big-btn" onclick="focusSearch()">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>BUSCAR DETENIDO</span>
+                    <small>Localizar usando DNI, Nombre o Carátula</small>
+                </div>
+                <div class="big-btn" onclick="switchView('view-listado')">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>VER PLANILLA DE DETENIDOS</span>
+                    <small>Listado general e impresión de planillas sumarias</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA PLANILLA -->
+        <section id="view-listado" class="view-section no-print">
+            <div class="section-title-bar">
+                <h2><i class="fa-solid fa-table-list"></i> PLANILLA DE DETENIDOS</h2>
+            </div>
+            
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="BUSCAR DETENIDO (DNI, Nombre, Causa)..." onkeyup="filterTable()">
+            </div>
+
+            <div class="table-container">
+                <table id="detaineeTable">
+                    <thead>
+                        <tr>
+                            <th>IDENTIFICACIÓN</th>
+                            <th>DNI</th>
+                            <th>APELLIDOS Y NOMBRES</th>
+                            <th>CAUSA / CARÁTULA</th>
+                            <th>MAGISTRATURA INTERVINIENTE</th>
+                            <th>FECHA</th>
+                            <th style="min-width: 140px;">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detaineeTableBody">
+                        <!-- Llenado dinámico por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- VISTA FORMULARIO (NUEVO / EDITAR) -->
+        <section id="view-nuevo" class="view-section no-print">
+            <div class="section-title-bar">
+                <h2 id="formTitle"><i class="fa-solid fa-user-plus"></i> AGREGAR DETENIDO</h2>
+            </div>
+
+            <form id="detaineeForm" onsubmit="saveDetainee(event)">
+                <input type="hidden" id="detaineeId" value="">
+                
+                <div class="form-tabs">
+                    <div class="tab-btn active" onclick="switchFormTab('tab-personales', this)">A. DATOS PERSONALES</div>
+                    <div class="tab-btn" onclick="switchFormTab('tab-fisicas', this)">B. MORFOLOGÍA Y FOTO</div>
+                    <div class="tab-btn" onclick="switchFormTab('tab-legales', this)">C. ANTECEDENTES JUDICIALES</div>
+                </div>
+
+                <div class="form-content">
+                    <!-- Tab 1: Personales -->
+                    <div id="tab-personales" class="form-tab-content active">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>APELLIDOS DEL CAUSANTE *</label>
+                                <input type="text" id="f_apellidos" required>
+                            </div>
+                            <div class="form-group">
+                                <label>NOMBRES COMPLETOS *</label>
+                                <input type="text" id="f_nombres" required>
+                            </div>
+                            <div class="form-group">
+                                <label>ALIAS / APODO</label>
+                                <input type="text" id="f_alias">
+                            </div>
+                            <div class="form-group">
+                                <label>D.N.I. Nº *</label>
+                                <input type="number" id="f_dni" required>
+                            </div>
+                            <div class="form-group">
+                                <label>FECHA NACIMIENTO / EDAD</label>
+                                <input type="text" id="f_nacimiento" placeholder="Ej: 30 de Enero de 2020 o 25 años">
+                            </div>
+                            <div class="form-group">
+                                <label>NACIONALIDAD</label>
+                                <input type="text" id="f_nacionalidad" value="ARGENTINO/A">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>DOMICILIO REAL Y LOCALIDAD</label>
+                                <input type="text" id="f_domicilio" placeholder="Calle, Número, Localidad, Partido">
+                            </div>
+                            <div class="form-group">
+                                <label>ESTADO CIVIL</label>
+                                <select id="f_estado_civil">
+                                    <option value="SOLTERO/A">SOLTERO/A</option>
+                                    <option value="CASADO/A">CASADO/A</option>
+                                    <option value="VIUDO/A">VIUDO/A</option>
+                                    <option value="DIVORCIADO/A">DIVORCIADO/A</option>
+                                    <option value="CONCUBINO/A">CONCUBINO/A</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>INSTRUCCIÓN EDUCATIVA</label>
+                                <input type="text" id="f_instruccion" placeholder="Ej: Secundaria Incompleta">
+                            </div>
+                            <div class="form-group">
+                                <label>PROFESIÓN / MEDIO DE VIDA</label>
+                                <input type="text" id="f_profesion">
+                            </div>
+                            <div class="form-group">
+                                <label>NOMBRE DEL PADRE</label>
+                                <input type="text" id="f_padre">
+                            </div>
+                            <div class="form-group">
+                                <label>NOMBRE Y APELLIDO DE LA MADRE</label>
+                                <input type="text" id="f_madre">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Físicas y Foto -->
+                    <div id="tab-fisicas" class="form-tab-content">
+                        <div class="form-grid">
+                            <div class="form-group full-width photo-upload-container">
+                                <label>PLACA FOTOGRÁFICA</label>
+                                <div class="photo-preview-box" id="photoPreviewBox" onclick="document.getElementById('f_foto').click()">
+                                    <i class="fa-solid fa-camera fa-3x" style="color:var(--pba-blue)"></i>
+                                    <p style="margin-top:10px;">SUBIR FOTOGRAFÍA</p>
+                                    <img id="photoImg" src="" style="display:none;" />
+                                </div>
+                                <input type="file" id="f_foto" accept="image/*" style="display:none" onchange="previewPhoto(event)">
+                                <input type="hidden" id="f_foto_base64" value="">
+                                <button type="button" class="btn btn-secondary btn-sm mt-3" onclick="clearPhoto()">BORRAR IMAGEN</button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>ESTATURA</label>
+                                <input type="text" id="f_estatura" placeholder="Ej: 1.75 Mts">
+                            </div>
+                            <div class="form-group">
+                                <label>CONTEXTURA (ASPECTO)</label>
+                                <input type="text" id="f_contextura" placeholder="Ej: Robusta, Delgado, Normal">
+                            </div>
+                            <div class="form-group">
+                                <label>COLOR DE CUTIS</label>
+                                <input type="text" id="f_cutis" placeholder="Ej: Trigueño, Blanco, Moreno">
+                            </div>
+                            <div class="form-group">
+                                <label>TIPO Y COLOR DE CABELLO</label>
+                                <input type="text" id="f_cabello">
+                            </div>
+                            <div class="form-group">
+                                <label>BARBA / BIGOTE</label>
+                                <input type="text" id="f_barba">
+                            </div>
+                            <div class="form-group full-width">
+                                <label>SEÑAS PARTICULARES Y DEFECTOS FÍSICOS</label>
+                                <textarea id="f_senas" rows="3" placeholder="Descripción de Tatuajes, cicatrices, anomalías, etc."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Legales -->
+                    <div id="tab-legales" class="form-tab-content">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>DEPENDENCIA PREVENTORA</label>
+                                <input type="text" id="f_dependencia" value="COMISARIA LUJAN PRIMERA">
+                            </div>
+                            <div class="form-group">
+                                <label>FECHA DE INGRESO / DETENCIÓN *</label>
+                                <input type="date" id="f_fecha_detencion" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>CARÁTULA / DELITO *</label>
+                                <input type="text" id="f_delito" placeholder="Ej: ROBO SIMPLE EN GRADO DE TENTATIVA" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>RELATO / MODALIDAD DEL HECHO</label>
+                                <textarea id="f_modalidad" rows="2"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>U.F.I.J. INTERVINIENTE</label>
+                                <input type="text" id="f_ufij" placeholder="Ej: U.F.I.J. N° 6">
+                            </div>
+                            <div class="form-group">
+                                <label>JUZGADO DE GARANTÍAS</label>
+                                <input type="text" id="f_juzgado">
+                            </div>
+                            <div class="form-group">
+                                <label>DEPARTAMENTO JUDICIAL</label>
+                                <input type="text" id="f_depto_judicial" value="MERCEDES">
+                            </div>
+                            <div class="form-group">
+                                <label>NRO. I.P.P. / CAUSA</label>
+                                <input type="text" id="f_causa_nro">
+                            </div>
+                            <div class="form-group">
+                                <label>FECHA DE LIBERTAD / REMISIÓN</label>
+                                <input type="date" id="f_fecha_libertad">
+                            </div>
+                            <div class="form-group">
+                                <label>DESTINO DE REMISIÓN / LIBERTAD</label>
+                                <input type="text" id="f_destino_remision" placeholder="Ej: U.P. N° 40, Comisaría 2da, etc.">
+                            </div>
+                            <div class="form-group">
+                                <label>NOMBRE VÍCTIMA / DAMNIFICADO</label>
+                                <input type="text" id="f_victima">
+                            </div>
+                            <div class="form-group">
+                                <label>NRO. PRONTUARIO (Si tuviese)</label>
+                                <input type="text" id="f_prontuario">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions mt-3">
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-save"></i> GUARDAR LEGAJO</button>
+                    <button type="button" class="btn btn-secondary" onclick="goHome()" style="margin-left: 10px;"> CANCELAR</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- VISTA DE BACKUPS -->
+        <section id="view-backups" class="view-section no-print">
+            <div class="section-title-bar">
+                <h2><i class="fa-solid fa-server"></i> CENTRO DE RESPALDOS</h2>
+            </div>
+            <div class="backup-card">
+                <div class="backup-section">
+                    <h3><i class="fa-solid fa-file-export"></i> EXPORTAR BASE (Copia de Seguridad)</h3>
+                    <p>Descargue un archivo codificado con toda la información y fotos para prevenir pérdidas en caso de daño en la PC.</p>
+                    <button class="btn btn-primary" onclick="exportData()">EXPORTAR DATOS (.JSON)</button>
+                </div>
+                
+                <hr>
+
+                <div class="backup-section mt-4">
+                    <h3><i class="fa-solid fa-file-import"></i> IMPORTAR BASE</h3>
+                    <p style="color:var(--danger-color)"><strong>¡Atención!</strong> Cargar un respaldo reemplazará los detenidos actuales en este equipo por los que contenga el archivo.</p>
+                    <input type="file" id="importFile" accept=".json" style="margin-bottom: 15px; display:block;">
+                    <button class="btn btn-danger" onclick="importData()">SOBREESCRIBIR CON RESPALDO</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal PARA MOSTRAR/IMPRIMIR LEGAJO -->
+    <div id="printModal" class="modal">
+        <div class="modal-content legajo-container">
+            <div class="modal-header no-print">
+                <h2>LEGAJO DE INTERVENCIÓN ACTUANTE</h2>
+                <div>
+                    <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> IMPRIMIR ANEXO</button>
+                    <button class="btn btn-danger" onclick="closePrintModal()"><i class="fa-solid fa-times"></i> CERRAR</button>
+                </div>
+            </div>
+            
+            <!-- EL LEGAJO EN SI QUE SE IMPRIMIRA -->
+            <div id="legajoContent" class="printable-area">
+                <!-- Se llena por JavaScript! -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="footer-pba no-print">
+        <div class="footer-content">
+            <p>© 2026 - POLICÍA DE LA PROVINCIA DE BUENOS AIRES</p>
+            <p><strong>Comisaría Luján Primera</strong> - Sistema Alfanumérico de Detenidos (S.A.D. v2.1 Cloud)</p>
+        </div>
+    </footer>
+
+    <!-- Notificaciones flotantes -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
